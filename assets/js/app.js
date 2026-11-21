@@ -9340,6 +9340,96 @@ const app = createApp({
             showToast(`已删除「${plugin.name}」`, 'info');
         };
 
+        // ==== 插件商店（C18）：从远端索引读取插件清单，点一下直接装 ====
+        const PLUGIN_STORE_DEFAULT_URL = 'https://raw.githubusercontent.com/Shawlei/rphub-web/main/store/index.json';
+        const showPluginStore = ref(false);
+        const pluginStoreItems = ref([]);
+        const pluginStoreLoading = ref(false);
+        const pluginStoreError = ref('');
+        const pluginStoreBusy = reactive({});
+        const pluginStoreUrl = ref(PLUGIN_STORE_DEFAULT_URL);
+
+        const pluginStoreUrlHost = computed(() => {
+            try { return new URL(pluginStoreUrl.value).host; } catch (e) { return '商店地址无效'; }
+        });
+
+        // 统一下载 JSON：APK 走原生 HTTP（绕开 CORS），网页版走 fetch
+        const fetchJsonVia = async (url) => {
+            const cap = window.Capacitor;
+            const native = cap && cap.Plugins && cap.Plugins.CapacitorHttp;
+            if (native) {
+                const res = await native.request({
+                    url,
+                    method: 'GET',
+                    responseType: 'json',
+                    headers: { 'User-Agent': 'RP-Hub', Accept: 'application/json' }
+                });
+                if (res.status >= 400) throw new Error('HTTP ' + res.status);
+                return typeof res.data === 'string' ? JSON.parse(res.data) : res.data;
+            }
+            const res = await fetch(url, { cache: 'no-store' });
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            return res.json();
+        };
+
+        const loadPluginStore = async () => {
+            pluginStoreLoading.value = true;
+            pluginStoreError.value = '';
+            try {
+                const data = await fetchJsonVia(pluginStoreUrl.value);
+                const list = Array.isArray(data) ? data : (data && data.plugins) || [];
+                pluginStoreItems.value = list.filter(item => item && item.id && item.url).map(item => ({
+                    id: String(item.id),
+                    name: String(item.name || item.id),
+                    author: String(item.author || ''),
+                    version: String(item.version || '1.0.0'),
+                    description: String(item.description || ''),
+                    size: Number(item.size) || 0,
+                    url: String(item.url)
+                }));
+            } catch (error) {
+                pluginStoreError.value = '商店加载失败：' + ((error && error.message) || error);
+                pluginStoreItems.value = [];
+            }
+            pluginStoreLoading.value = false;
+        };
+
+        const openPluginStore = () => { showPluginStore.value = true; loadPluginStore(); };
+        const closePluginStore = () => { showPluginStore.value = false; };
+        const installedPlugin = (id) => plugins.value.find(plugin => plugin.id === id);
+
+        const pluginStoreState = (item) => {
+            if (pluginStoreBusy[item.id]) return '安装中…';
+            const local = installedPlugin(item.id);
+            if (!local) return '安装';
+            return local.version === item.version ? '已安装' : '更新';
+        };
+
+        const installStorePlugin = async (item) => {
+            if (pluginStoreBusy[item.id]) return;
+            const local = installedPlugin(item.id);
+            if (local && local.version === item.version) {
+                showToast('已经是这个版本了', 'info');
+                return;
+            }
+            pluginStoreBusy[item.id] = true;
+            try {
+                const raw = await fetchJsonVia(item.url);
+                const record = normalizePluginRecord(raw, 0);
+                if (!record.code) throw new Error('插件包里没有代码');
+                record.id = record.id || item.id;
+                record.enabled = false;
+                const index = plugins.value.findIndex(plugin => plugin.id === record.id);
+                if (index >= 0) plugins.value.splice(index, 1, record);
+                else plugins.value = plugins.value.concat([record]);
+                await savePlugins();
+                showToast('已安装「' + record.name + '」，打开开关即可运行', 'success');
+            } catch (error) {
+                showToast('安装失败：' + ((error && error.message) || error), 'error');
+            }
+            delete pluginStoreBusy[item.id];
+        };
+
         // DB 就绪后加载并启动，失败不阻塞主流程
         Promise.resolve().then(async () => {
             try {
@@ -9364,6 +9454,8 @@ const app = createApp({
             imageGallery, galleryFilterChar,
             pluginHostVersion: PLUGIN_HOST_VERSION,
             expandedPluginIds, togglePluginDetails, reloadApp,
+            showPluginStore, pluginStoreItems, pluginStoreLoading, pluginStoreError,
+            pluginStoreBusy, pluginStoreUrlHost, pluginStoreState, openPluginStore, closePluginStore, installStorePlugin,
             plugins, pluginRuntimeErrors, importPlugins, exportPlugin, exportAllPlugins, removePlugin, togglePlugin, galleryPreviewSrc, showGalleryPreview, galleryCacheStats,
             getGalleryItemDisplaySrc, openGallery, openGalleryPreview, closeGalleryPreview, confirmGalleryImageSave,
             galleryCharacters, galleryAlbums, openAlbum, filteredGallery, galleryDateSections, visibleGalleryItems, handleGalleryScroll,

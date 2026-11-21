@@ -1,0 +1,80 @@
+{
+  "format": "rphub-plugin-store",
+  "version": 1,
+  "updatedAt": "2026-11-21T18:20:00.000Z",
+  "plugins": [
+    {
+      "id": "demo.hello",
+      "name": "我的第一个插件",
+      "author": "你的名字",
+      "version": "1.0.0",
+      "description": "最小骨架：启用时弹一句 toast 并在控制台留一行日志。把它改成你要做的事就行。",
+      "api": 2,
+      "hooks": [
+        "appReady"
+      ],
+      "size": 436,
+      "sha256": "3fae4c83a16f0be0",
+      "url": "https://raw.githubusercontent.com/Shawlei/rphub-web/main/store/demo.hello.json"
+    },
+    {
+      "id": "demo.rewrite",
+      "name": "正文改写骨架",
+      "author": "你的名字",
+      "version": "1.0.0",
+      "description": "演示 renderMessage + beforeSend：把（括号动作）染成灰色斜体，发送前清掉零宽字符。",
+      "api": 2,
+      "hooks": [
+        "appReady",
+        "renderMessage",
+        "beforeSend"
+      ],
+      "size": 766,
+      "sha256": "d9b62f6737ca9aa6",
+      "url": "https://raw.githubusercontent.com/Shawlei/rphub-web/main/store/demo.rewrite.json"
+    },
+    {
+      "id": "demo.dom",
+      "name": "DOM 增强骨架",
+      "author": "你的名字",
+      "version": "1.0.0",
+      "description": "演示 MutationObserver 兜 Vue 重渲染：右下角挂一个实时的可见消息条数。改成自己的悬浮面板直接拿去用。",
+      "api": 2,
+      "hooks": [
+        "appReady"
+      ],
+      "size": 1533,
+      "sha256": "ae1805e56f2e070f",
+      "url": "https://raw.githubusercontent.com/Shawlei/rphub-web/main/store/demo.dom.json"
+    },
+    {
+      "id": "demo.action-glow",
+      "name": "动作描写高亮",
+      "author": "小鲸鱼",
+      "version": "1.0.0",
+      "description": "把正文里 *这样包起来* 的动作描写染成紫色斜体，读起来层次更清楚。",
+      "api": 2,
+      "hooks": [
+        "appReady",
+        "renderMessage"
+      ],
+      "size": 616,
+      "sha256": "3c55676778c8e72b",
+      "url": "https://raw.githubusercontent.com/Shawlei/rphub-web/main/store/demo.action-glow.json"
+    },
+    {
+      "id": "demo.stamp-hud",
+      "name": "消息时间戳 + 字数浮标",
+      "author": "小鲸鱼",
+      "version": "1.1.0",
+      "description": "每条消息气泡下沿外侧显示首次出现的时间（与气泡右边缘对齐，不再压在边框上）；右下角浮动统计条显示本轮字数与可见条数，可拖动、双击复位、位置记忆。",
+      "api": 2,
+      "hooks": [
+        "appReady"
+      ],
+      "size": 6070,
+      "sha256": "a8f21b69a72725b5",
+      "url": "https://raw.githubusercontent.com/Shawlei/rphub-web/main/store/demo.stamp-hud.json"
+    }
+  ]
+}
