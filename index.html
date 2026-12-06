@@ -1805,14 +1805,11 @@
                                             class="min-w-0">
                                             <label
                                                 class="settings-label">生图风格</label>
-                                            <custom-select v-model="settings.imageStyle" :options="availableImageStyleOptions"
+                                            <custom-select v-model="imageStyleSelection" :options="availableImageStyleOptions"
                                                 button-class="settings-control"
                                                 menu-class="text-sm">
                                             </custom-select>
-                                            <textarea v-if="settings.imageStyle === 'custom'"
-                                                v-model="settings.customImageArtists" rows="3"
-                                                class="settings-control mt-3 resize-y custom-scrollbar"
-                                                placeholder="输入自定义画师串"></textarea>
+
                                         </div>
 
                                         <!-- Image Size -->
@@ -1835,6 +1832,82 @@
                                                 button-class="settings-control"
                                                 menu-class="text-sm">
                                             </custom-select>
+                                        </div>
+                                    </div>
+                                    <!-- C19: 可折叠自定义画风库 -->
+                                    <div class="mt-4 border border-gray-200 rounded-xl overflow-hidden">
+                                        <button type="button" @click="showCustomImageStyles = !showCustomImageStyles"
+                                            :aria-expanded="showCustomImageStyles" aria-controls="custom-image-styles-panel"
+                                            class="w-full px-4 py-3 flex items-center justify-between gap-3 text-left hover:bg-gray-50 transition-colors">
+                                            <span class="min-w-0 flex-1">
+                                                <span class="block text-sm font-semibold text-gray-800">自定义画风</span>
+                                                <span class="block mt-1 text-xs text-gray-500 truncate">已保存 {{ settings.customImageStylePresets.length }} 套 · 当前：{{ currentImageStyleLabel }}</span>
+                                            </span>
+                                            <svg class="w-4 h-4 text-gray-400 shrink-0 transition-transform"
+                                                :class="{ 'rotate-180': showCustomImageStyles }" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                                            </svg>
+                                        </button>
+                                        <div v-show="showCustomImageStyles" id="custom-image-styles-panel" class="px-4 pb-4 border-t border-gray-100">
+                                            <div class="flex items-center justify-between gap-3 py-3">
+                                                <p class="text-xs leading-relaxed text-gray-500">选用后用于对话生图，已生成的图片会保留。</p>
+                                                <button type="button" @click="createCustomImageStyle" :disabled="imageStyleSaving"
+                                                    class="settings-action shrink-0 text-primary-600">＋ 新增</button>
+                                            </div>
+                                            <div v-if="!settings.customImageStylePresets.length && !showImageStyleEditor"
+                                                class="py-4 text-center text-xs text-gray-400">还没有保存的画风，点「新增」创建第一套。</div>
+                                            <div v-if="settings.customImageStylePresets.length" class="space-y-2 max-h-64 overflow-y-auto custom-scrollbar">
+                                                <div v-for="style in settings.customImageStylePresets" :key="style.id"
+                                                    :class="['rounded-lg border p-3', activeCustomImageStyle?.id === style.id ? 'border-primary-300 bg-primary-50' : 'border-gray-200']">
+                                                    <div class="flex items-start justify-between gap-2">
+                                                        <div class="min-w-0 flex-1">
+                                                            <p class="text-sm font-semibold text-gray-800 break-words">{{ style.name }}</p>
+                                                            <p class="mt-1 text-xs text-gray-400">{{ [style.artists && '画师串', style.positivePrompt && '正向词', style.negativePrompt && '负面词'].filter(Boolean).join(' · ') || '未添加提示词' }}</p>
+                                                        </div>
+                                                        <span v-if="activeCustomImageStyle?.id === style.id" class="text-xs text-primary-600 shrink-0">使用中</span>
+                                                    </div>
+                                                    <div class="mt-2 flex flex-wrap items-center gap-2">
+                                                        <button type="button" @click="selectCustomImageStyle(style.id)"
+                                                            :disabled="imageStyleSaving || activeCustomImageStyle?.id === style.id"
+                                                            class="settings-action text-primary-600 disabled:opacity-50">{{ activeCustomImageStyle?.id === style.id ? '已选用' : '用于生图' }}</button>
+                                                        <button type="button" @click="editCustomImageStyle(style)" :disabled="imageStyleSaving"
+                                                            class="settings-action text-gray-600">编辑</button>
+                                                        <button type="button" @click="deleteCustomImageStyle(style)" :disabled="imageStyleSaving"
+                                                            class="settings-action text-red-500">删除</button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div v-if="showImageStyleEditor" class="mt-4 pt-4 border-t border-gray-200 space-y-3">
+                                                <p class="text-sm font-semibold text-gray-800">{{ imageStyleDraft.id ? '编辑画风' : '新增画风' }}</p>
+                                                <div>
+                                                    <label for="image-style-name" class="settings-label">画风名称</label>
+                                                    <input id="image-style-name" v-model="imageStyleDraft.name" type="text"
+                                                        class="settings-control" placeholder="例如：柔光水彩" :disabled="imageStyleSaving">
+                                                </div>
+                                                <div>
+                                                    <label for="image-style-artists" class="settings-label">画师串</label>
+                                                    <textarea id="image-style-artists" v-model="imageStyleDraft.artists" rows="3" spellcheck="false"
+                                                        class="settings-control resize-y custom-scrollbar" placeholder="输入画师标签，可使用权重，以英文逗号分隔" :disabled="imageStyleSaving"></textarea>
+                                                </div>
+                                                <div>
+                                                    <label for="image-style-positive" class="settings-label">正向提示词</label>
+                                                    <textarea id="image-style-positive" v-model="imageStyleDraft.positivePrompt" rows="3" spellcheck="false"
+                                                        class="settings-control resize-y custom-scrollbar" placeholder="例如：watercolor, soft lighting, detailed background" :disabled="imageStyleSaving"></textarea>
+                                                    <p class="mt-1 text-xs text-gray-400">与画师串、对话生成的场景提示词一起发送。</p>
+                                                </div>
+                                                <div>
+                                                    <label for="image-style-negative" class="settings-label">负面提示词</label>
+                                                    <textarea id="image-style-negative" v-model="imageStyleDraft.negativePrompt" rows="4" spellcheck="false"
+                                                        class="settings-control resize-y custom-scrollbar" placeholder="例如：blurry, low quality, watermark" :disabled="imageStyleSaving"></textarea>
+                                                    <p class="mt-1 text-xs text-gray-400">新增时填入默认负面词，可自由修改；清空表示不发送负面词。</p>
+                                                </div>
+                                                <div class="flex flex-wrap gap-2 pt-1">
+                                                    <button type="button" @click="saveCustomImageStyle" :disabled="imageStyleSaving"
+                                                        class="modal-primary-button disabled:opacity-50">{{ imageStyleSaving ? '保存中…' : '保存并选用' }}</button>
+                                                    <button type="button" @click="cancelImageStyleEdit" :disabled="imageStyleSaving"
+                                                        class="settings-action text-gray-600">取消</button>
+                                                </div>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>

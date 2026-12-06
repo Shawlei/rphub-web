@@ -621,6 +621,10 @@ const app = createApp({
             customImageGenUrl: '',
             imageStyle: 'vertical',
             customImageArtists: '',
+            customImagePositivePrompt: '',
+            customImageNegativePrompt: cardUtils.defaultImageNegativePrompt,
+            customImageStylePresets: [],
+            selectedImageStyleId: '',
             imageModel: 'nai-diffusion-4-5-full',
             imageSize: '竖图',
             imageGenCount: 2,
@@ -629,9 +633,137 @@ const app = createApp({
             fastModel: DEFAULT_API_CONFIG.fastModel
         });
         const v5UnsupportedImageStyles = new Set(['r18', 'lolita25d', 'anime']);
-        const availableImageStyleOptions = computed(() => settings.imageModel === 'nai-diffusion-5-full'
-            ? imageStyleOptions.filter(option => !v5UnsupportedImageStyles.has(option.value))
-            : imageStyleOptions);
+        const availableImageStyleOptions = computed(() => [
+            ...(settings.imageModel === 'nai-diffusion-5-full'
+                ? imageStyleOptions.filter(option => !v5UnsupportedImageStyles.has(option.value))
+                : imageStyleOptions),
+            ...settings.customImageStylePresets.map(style => ({ value: 'saved:' + style.id, label: style.name }))
+        ]);
+
+        // C19: 多套自定义画风。编辑草稿独立于生效设置，仅保存/选用时更新请求。
+        const showCustomImageStyles = ref(false);
+        const showImageStyleEditor = ref(false);
+        const imageStyleSaving = ref(false);
+        const imageStyleDraft = reactive({ id: '', name: '', artists: '', positivePrompt: '', negativePrompt: '' });
+        const activeCustomImageStyle = computed(() => settings.imageStyle === 'custom'
+            ? settings.customImageStylePresets.find(style => style.id === settings.selectedImageStyleId) || null
+            : null);
+        const currentImageStyleLabel = computed(() => activeCustomImageStyle.value?.name
+            || imageStyleOptions.find(option => option.value === settings.imageStyle)?.label || '自定义');
+        const imageStyleSelection = computed({
+            get: () => activeCustomImageStyle.value ? 'saved:' + activeCustomImageStyle.value.id : settings.imageStyle,
+            set: (value) => {
+                if (String(value).startsWith('saved:')) {
+                    selectCustomImageStyle(String(value).slice(6));
+                } else {
+                    settings.imageStyle = value;
+                    if (value === 'custom') showCustomImageStyles.value = true;
+                }
+            }
+        });
+        const normalizeCustomImageStyleSettings = ({ migrateLegacy = false } = {}) => {
+            settings.customImageStylePresets = cardUtils.normalizeImageStylePresets(settings.customImageStylePresets);
+            if (migrateLegacy && !settings.customImageStylePresets.length && String(settings.customImageArtists || '').trim()) {
+                const migrated = {
+                    id: generateUUID(), name: '原有自定义画风', artists: String(settings.customImageArtists),
+                    positivePrompt: String(settings.customImagePositivePrompt || ''),
+                    negativePrompt: typeof settings.customImageNegativePrompt === 'string'
+                        ? settings.customImageNegativePrompt : cardUtils.defaultImageNegativePrompt
+                };
+                settings.customImageStylePresets.push(migrated);
+                settings.selectedImageStyleId = migrated.id;
+            }
+            if (!settings.customImageStylePresets.some(style => style.id === settings.selectedImageStyleId)) {
+                settings.selectedImageStyleId = settings.imageStyle === 'custom'
+                    ? settings.customImageStylePresets[0]?.id || '' : '';
+            }
+            settings.customImagePositivePrompt = String(settings.customImagePositivePrompt || '');
+            if (typeof settings.customImageNegativePrompt !== 'string') {
+                settings.customImageNegativePrompt = cardUtils.defaultImageNegativePrompt;
+            }
+        };
+        const persistImageStyleSettings = async () => {
+            if (!getMainDb()) await initDB();
+            await setStoredValue('settings', settings);
+        };
+        const applyCustomImageStyle = (style) => {
+            settings.selectedImageStyleId = style.id;
+            settings.customImageArtists = style.artists;
+            settings.customImagePositivePrompt = style.positivePrompt;
+            settings.customImageNegativePrompt = style.negativePrompt;
+            settings.imageStyle = 'custom';
+        };
+        const createCustomImageStyle = () => {
+            const prompts = cardUtils.getImageStylePrompts(settings);
+            Object.assign(imageStyleDraft, {
+                id: '', name: '', artists: prompts.artists,
+                positivePrompt: '', negativePrompt: cardUtils.defaultImageNegativePrompt
+            });
+            showCustomImageStyles.value = true;
+            showImageStyleEditor.value = true;
+        };
+        const editCustomImageStyle = (style) => {
+            Object.assign(imageStyleDraft, style);
+            showImageStyleEditor.value = true;
+        };
+        const cancelImageStyleEdit = () => { showImageStyleEditor.value = false; };
+        const saveCustomImageStyle = async () => {
+            if (imageStyleSaving.value) return;
+            const name = imageStyleDraft.name.trim();
+            if (!name) { showToast('请填写画风名称', 'warning'); return; }
+            if (![imageStyleDraft.artists, imageStyleDraft.positivePrompt, imageStyleDraft.negativePrompt].some(value => value.trim())) {
+                showToast('请至少填写一项画师串或提示词', 'warning'); return;
+            }
+            imageStyleSaving.value = true;
+            try {
+                const record = {
+                    id: imageStyleDraft.id || generateUUID(), name,
+                    artists: imageStyleDraft.artists.trim(),
+                    positivePrompt: imageStyleDraft.positivePrompt.trim(),
+                    negativePrompt: imageStyleDraft.negativePrompt.trim()
+                };
+                const index = settings.customImageStylePresets.findIndex(style => style.id === record.id);
+                if (index < 0) settings.customImageStylePresets.push(record);
+                else settings.customImageStylePresets.splice(index, 1, record);
+                applyCustomImageStyle(record);
+                await persistImageStyleSettings();
+                Object.assign(imageStyleDraft, record);
+                showImageStyleEditor.value = false;
+                showToast('画风已保存并选用：' + name, 'success');
+            } catch (error) {
+                console.error('Save image style failed:', error);
+                showToast('画风保存失败，请重试', 'error');
+            } finally { imageStyleSaving.value = false; }
+        };
+        const selectCustomImageStyle = async (id) => {
+            const style = settings.customImageStylePresets.find(item => item.id === id);
+            if (!style) return;
+            applyCustomImageStyle(style);
+            try {
+                await persistImageStyleSettings();
+                showToast('已选用画风：' + style.name, 'success');
+            } catch (error) { showToast('画风选择保存失败，请重试', 'error'); }
+        };
+        const deleteCustomImageStyle = (style) => {
+            confirmAction('删除画风「' + style.name + '」？', async () => {
+                settings.customImageStylePresets = settings.customImageStylePresets.filter(item => item.id !== style.id);
+                if (settings.selectedImageStyleId === style.id) {
+                    const next = settings.customImageStylePresets[0];
+                    if (next && settings.imageStyle === 'custom') applyCustomImageStyle(next);
+                    else {
+                        settings.selectedImageStyleId = '';
+                        settings.customImageArtists = '';
+                        settings.customImagePositivePrompt = '';
+                        settings.customImageNegativePrompt = cardUtils.defaultImageNegativePrompt;
+                        if (settings.imageStyle === 'custom') settings.imageStyle = 'vertical';
+                    }
+                }
+                if (imageStyleDraft.id === style.id) showImageStyleEditor.value = false;
+                await persistImageStyleSettings();
+                showToast('画风已删除', 'success');
+            });
+        };
+
         const getImageModelName = (value) => (imageModelOptions.find(option => option.value === value)?.label
             || imageModelOptions[0].label).replace(/（[^）]*）$/, '');
         const normalizeFontSize = (value) => {
@@ -934,9 +1066,9 @@ const app = createApp({
         });
 
         // Watch image gen and model settings for sync
-        watch(() => [settings.imageGenKey, settings.imageModel, settings.imageStyle, settings.customImageArtists, settings.imageGenCount, settings.qualityModel, settings.balancedModel, settings.fastModel, settings.uiTemplateModel], () => {
+        watch(() => [settings.imageGenKey, settings.imageModel, settings.imageStyle, settings.customImageArtists, settings.customImagePositivePrompt, settings.customImageNegativePrompt, settings.selectedImageStyleId, settings.customImageStylePresets, settings.imageGenCount, settings.qualityModel, settings.balancedModel, settings.fastModel, settings.uiTemplateModel], () => {
             syncSettingsToGenerator();
-        });
+        }, { deep: true });
 
         const currentModelMode = ref('quality');
         const isGeminiModel = computed(() => /gemini/i.test(String(settings.model || '')));
@@ -2363,6 +2495,7 @@ const app = createApp({
                     normalizeApiProviderSettings();
                 }
                 normalizeImageGenProviderSettings();
+                normalizeCustomImageStyleSettings({ migrateLegacy: !!savedSettings && !Array.isArray(savedSettings.customImageStylePresets) });
                 settings.fontSize = normalizeFontSize(settings.fontSize);
                 if (settings.reasoningEffort === 'xhigh') settings.reasoningEffort = 'max';
                 if (!settings.imageModel || typeof settings.imageModel !== 'string') {
@@ -2555,6 +2688,16 @@ const app = createApp({
         };
 
         const generatedImageTasks = new Map();
+        // 切换画风可能重建消息 DOM；同一条消息的已发起任务继续复用。
+        const generatedImageTasksByMessage = new WeakMap();
+        const getGeneratedImageCardContext = (card) => {
+            const container = card.closest('[data-message-index]');
+            if (!container) return null;
+            const message = chatHistory.value[Number(container.dataset.messageIndex)];
+            if (!message || message.role !== 'assistant') return null;
+            const index = [...container.querySelectorAll('.generated-image-card')].indexOf(card);
+            return index >= 0 ? { message, index } : null;
+        };
         let generatedImageObserver = null;
 
         const fetchImageJobJson = async (url, options) => {
@@ -2621,9 +2764,19 @@ const app = createApp({
             return locked && locked.url ? locked : null;
         };
 
+        const getGeneratedImageResultUrl = (task, job) => job.imageUrl
+            ? new URL(job.imageUrl, task.baseUrl).href
+            : job.id
+                ? new URL(`/api/jobs/${encodeURIComponent(job.id)}/content`, task.baseUrl).href + `?token=${encodeURIComponent(task.token)}`
+                : '';
+
         const renderGeneratedImageJob = (card, task, job) => {
             if (!card.isConnected) return task.cards.delete(card);
             task.job = job;
+            const rerollButton = card.querySelector('.generated-image-reroll');
+            const isPending = !['done', 'failed'].includes(job.status);
+            if (rerollButton) rerollButton.disabled = isPending;
+            if (!isPending) card.classList.remove('is-rerolling');
             card.dataset.imageJobId = job.id || '';
             const progress = Math.max(0, Math.min(100, Number(job.generationProgress?.percent || 0)));
             const label = card.querySelector('.generated-image-progress-label');
@@ -2642,11 +2795,7 @@ const app = createApp({
                 return;
             }
 
-            const imageUrl = job.imageUrl
-                ? new URL(job.imageUrl, task.baseUrl).href
-                : job.id
-                    ? new URL(`/api/jobs/${encodeURIComponent(job.id)}/content`, task.baseUrl).href + `?token=${encodeURIComponent(task.token)}`
-                    : '';
+            const imageUrl = getGeneratedImageResultUrl(task, job);
             if (!imageUrl) {
                 card.classList.remove('is-generating');
                 card.classList.add('is-generation-error');
@@ -2690,6 +2839,13 @@ const app = createApp({
             const task = { key, requestUrl: request.href, baseUrl: request.origin, request, token, cards: new Set(), job: null };
             const publish = (job) => {
                 task.job = job;
+                if (fresh && job.status === 'done') {
+                    const reusableRequest = new URL(task.requestUrl);
+                    reusableRequest.searchParams.set('nocache', '0');
+                    generatedImageTasks.delete(task.key);
+                    task.key = reusableRequest.href;
+                    generatedImageTasks.set(task.key, task);
+                }
                 [...task.cards].forEach(card => renderGeneratedImageJob(card, task, job));
             };
             const isOpenAI = request.pathname.includes('/images/generations');
@@ -2765,13 +2921,6 @@ const app = createApp({
                     }
                     publish(job);
                 }
-                if (fresh && job.status === 'done') {
-                    const reusableRequest = new URL(task.requestUrl);
-                    reusableRequest.searchParams.set('nocache', '0');
-                    generatedImageTasks.delete(task.key);
-                    task.key = reusableRequest.href;
-                    generatedImageTasks.set(task.key, task);
-                }
                 return job;
             })().catch((error) => {
                 const job = { status: 'failed', error: error.message || '生成失败' };
@@ -2794,14 +2943,23 @@ const app = createApp({
         const loadGeneratedImageCard = (card, requestUrl = card.dataset.imageRequest, options = {}) => {
             if (!requestUrl) return Promise.resolve({ status: 'failed' });
             ensureGeneratedImageProgressUi(card);
-            const lockedImage = getLockedImageForCard(card, options);
+            const context = getGeneratedImageCardContext(card);
+            let messageTasks = context && generatedImageTasksByMessage.get(context.message);
+            if (context && !messageTasks) {
+                messageTasks = new Map();
+                generatedImageTasksByMessage.set(context.message, messageTasks);
+            }
+            const previous = messageTasks?.get(context.index);
+            const previousPending = previous && !['done', 'failed'].includes(previous.job?.status);
+            const lockedImage = previousPending ? null : getLockedImageForCard(card, options);
             if (lockedImage) {
                 const image = card.querySelector('img');
                 if (image) { image.style.height = '100%'; image.src = lockedImage.url; }
                 card.classList.remove('is-generating', 'is-generation-error', 'is-waiting');
                 card.dataset.imageJobState = 'done';
                 card.dataset.imageLocked = 'true';
-                const lockedSize = new URL(requestUrl, window.location.href).searchParams.get('size');
+                card.dataset.imageRequest = lockedImage.requestUrl || requestUrl;
+                const lockedSize = new URL(lockedImage.requestUrl || requestUrl, window.location.href).searchParams.get('size');
                 card.style.aspectRatio = lockedSize === '横图' ? '1216 / 832' : lockedSize === '方图' ? '1' : '832 / 1216';
                 return Promise.resolve({ status: 'done', imageUrl: lockedImage.url });
             }
@@ -2812,17 +2970,36 @@ const app = createApp({
             card.querySelector('.generated-image-spinner-path')?.style.setProperty('animation-delay', `-${animationTime % 1500}ms`);
             const label = card.querySelector('.generated-image-progress-label');
             const bar = card.querySelector('.generated-image-progress-bar');
-            const task = startGeneratedImageTask(requestUrl, options.fresh === true);
+            const task = !options.fresh && previous && previous.job?.status !== 'failed'
+                ? previous : startGeneratedImageTask(requestUrl, options.fresh === true);
+            if (context && previous !== task) {
+                messageTasks.set(context.index, task);
+                task.promise.then(job => {
+                    if (job.status !== 'done' || messageTasks.get(context.index) !== task) return;
+                    const imageUrl = getGeneratedImageResultUrl(task, job);
+                    if (!imageUrl) return;
+                    // DOM 已脱离时也保留结果；回到该消息时直接显示已生成的图片。
+                    if (!Array.isArray(context.message.lockedImages)) context.message.lockedImages = [];
+                    context.message.lockedImages[context.index] = {
+                        url: imageUrl, requestUrl: task.requestUrl, lockedAt: Date.now()
+                    };
+                    if (chatHistory.value.includes(context.message)) scheduleChatHistorySave();
+                });
+            }
             if (!task.job) {
-            if (label) label.textContent = '等待生成';
+                if (label) label.textContent = '等待生成';
                 if (bar) bar.style.width = '0%';
             }
             task.cards.add(card);
-            card.dataset.imageRequest = requestUrl;
+            const isPending = !['done', 'failed'].includes(task.job?.status);
+            const rerollButton = card.querySelector('.generated-image-reroll');
+            if (rerollButton) rerollButton.disabled = isPending;
+            card.classList.toggle('is-rerolling', isPending && task.request.searchParams.get('nocache') === '1');
+            card.dataset.imageRequest = task.requestUrl;
             card.dataset.imageJobState = 'loading';
             card.classList.add('is-generating');
             card.classList.remove('is-generation-error');
-            const size = new URL(requestUrl, window.location.href).searchParams.get('size');
+            const size = new URL(task.requestUrl, window.location.href).searchParams.get('size');
             card.style.aspectRatio = size === '横图' ? '1216 / 832' : size === '方图' ? '1' : '832 / 1216';
             if (task.job) renderGeneratedImageJob(card, task, task.job);
             return task.promise;
@@ -2868,6 +3045,8 @@ const app = createApp({
             const imageMatch = imageMatches[imageIndex];
             if (!message || imageIndex < 0 || !imageMatch) return;
             if (card.classList.contains('is-rerolling')) return;
+            const inFlight = generatedImageTasksByMessage.get(message)?.get(imageIndex);
+            if (inFlight && !['done', 'failed'].includes(inFlight.job?.status)) return;
 
             const tags = imageMatch[1].split(',').map(tag => tag.trim()).filter(Boolean);
             if (tags.length < 2) {
@@ -2880,15 +3059,7 @@ const app = createApp({
             const updatedContent = sourceText.slice(0, imageMatch.index)
                 + updatedToken
                 + sourceText.slice(imageMatch.index + imageMatch[0].length);
-            const sourceUrl = card.dataset.imageRequest || card.querySelector('img')?.getAttribute('src');
-            if (!sourceUrl) return;
-            const nextImageUrl = new URL(sourceUrl, window.location.href);
-            if (nextImageUrl.pathname.includes('/images/generations')) {
-                nextImageUrl.searchParams.set('prompt', tags.join(', '));
-            } else {
-                nextImageUrl.searchParams.set('tag', tags.join(', '));
-            }
-            nextImageUrl.searchParams.set('nocache', '1');
+            const nextImageUrl = new URL(buildCurrentImageRequestUrl(tags.join(', '), { fresh: true }));
 
             const originalContent = message.content;
             const finishLoading = () => {
@@ -2914,6 +3085,19 @@ const app = createApp({
             finishLoading();
         };
 
+        const escapeImageRequestAttribute = (value) => String(value).replace(/&/g, '&amp;')
+            .replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        const buildCurrentImageRequestUrl = (scene = '', options = {}) => cardUtils.buildImageRequestUrl({
+            baseUrl: settings.imageGenBaseUrl || IMAGE_GEN_BASE_URL,
+            protocol: currentImageGenProtocol.value,
+            model: settings.imageModel, size: settings.imageSize, token: settings.imageGenKey,
+            ...cardUtils.getImageStylePrompts(settings), scene, fresh: options.fresh === true
+        });
+        const buildImageRequestTemplate = () => buildCurrentImageRequestUrl().replace(
+            /([?&](?:prompt|tag)=)([^&]*)/,
+            (_match, prefix, value) => prefix + value + (value ? '%2C%20' : '') + '$1'
+        );
+
         const updateImageGenRegexState = ({ enableRegex = false } = {}) => {
             const imageGenRegexName = 'NAI画图正则';
             let regex = regexScripts.value.find(r => r.name === imageGenRegexName);
@@ -2922,44 +3106,29 @@ const app = createApp({
                 regex = regexScripts.value.find(r => r.name === imageGenRegexName);
                 if (!regex) return [];
             }
-
-            const targetArtists = cardUtils.getImageStyleArtists(settings.imageStyle, settings.customImageArtists);
-            const styleName = imageStyleOptions.find(option => option.value === settings.imageStyle)?.label
-                || imageStyleOptions[0].label;
-            const modelName = getImageModelName(settings.imageModel);
-
-            // 动态替换 URL 中的 model、artist 和 size 参数
-            const encodedTargetArtists = encodeURIComponent(targetArtists);
-            const oldReplacement = regex.replacement;
-            let newReplacement = oldReplacement.replace(/artist=[\s\S]*?(&size=)/, 'artist=' + encodedTargetArtists + '$1');
-            if (newReplacement === oldReplacement) {
-                newReplacement = oldReplacement.replace(/artist=[^&]+/, 'artist=' + encodedTargetArtists);
+            const oldReplacement = String(regex.replacement || '');
+            const nextUrl = buildImageRequestTemplate();
+            const nextReplacement = oldReplacement.replace(/data-image-request="[^"]*"/,
+                () => 'data-image-request="' + escapeImageRequestAttribute(nextUrl) + '"');
+            const messages = [];
+            if (nextReplacement !== oldReplacement) {
+                let oldParams = new URLSearchParams();
+                try {
+                    const oldUrl = oldReplacement.match(/data-image-request="([^"]*)"/)?.[1];
+                    if (oldUrl) oldParams = new URL(oldUrl.replace(/&amp;/g, '&'), window.location.href).searchParams;
+                } catch (_) { }
+                const nextParams = new URLSearchParams(nextUrl.slice(nextUrl.indexOf('?') + 1));
+                if (['artist', 'prompt', 'tag', 'negative', 'negative_prompt'].some(key => oldParams.get(key) !== nextParams.get(key))) {
+                    messages.push(currentImageStyleLabel.value);
+                }
+                if (oldParams.get('model') !== settings.imageModel) messages.push(getImageModelName(settings.imageModel));
+                if (oldParams.get('size') !== settings.imageSize) messages.push('比例: ' + settings.imageSize);
+                regex.replacement = nextReplacement;
             }
-            newReplacement = newReplacement.replace(/model=[^&]+/, 'model=' + settings.imageModel);
-            newReplacement = newReplacement.replace(/size=[^&]+/, 'size=' + settings.imageSize);
-            regex.replacement = newReplacement;
-
-            let messages = [];
-            // 检查 Artist 变化
-            const oldArtist = oldReplacement.match(/artist=([\s\S]*?)&size=/)?.[1] || oldReplacement.match(/artist=([^&]+)/)?.[1];
-            if (oldArtist !== encodedTargetArtists) {
-                messages.push(styleName);
-            }
-            const oldModel = oldReplacement.match(/model=([^&]+)/)?.[1];
-            if (oldModel !== settings.imageModel) {
-                messages.push(modelName);
-            }
-            // 检查 Size 变化
-            const oldSize = oldReplacement.match(/size=([^&]+)/)?.[1];
-            if (oldSize !== settings.imageSize) {
-                messages.push(`比例: ${settings.imageSize}`);
-            }
-
             if (enableRegex && !regex.enabled) {
                 regex.enabled = true;
-                messages.push(`${imageGenRegexName} 已启用`);
+                messages.push(imageGenRegexName + ' 已启用');
             }
-
             return messages;
         };
 
@@ -2979,11 +3148,12 @@ const app = createApp({
             }
         });
 
-        watch(() => settings.customImageArtists, () => {
+        watch(() => [settings.customImageArtists, settings.customImagePositivePrompt,
+            settings.customImageNegativePrompt, settings.selectedImageStyleId, settings.customImageStylePresets], () => {
             if (settings.imageStyle === 'custom') {
                 updateImageGenRegexState({ enableRegex: isAutoImageGenEnabled.value });
             }
-        });
+        }, { deep: true });
 
         watch(() => settings.imageModel, (imageModel) => {
             if (imageModel === 'nai-diffusion-5-full' && v5UnsupportedImageStyles.has(settings.imageStyle)) {
@@ -4006,7 +4176,7 @@ const app = createApp({
                     // 兼容外部正则字段：findRegex/regex, replaceString/replacement
                     let regexPattern = script.regex || script.findRegex;
                     let flags = script.flags || script.regexFlags || 'g';
-                    const replacement = script.hasOwnProperty('replacement')
+                    let replacement = script.hasOwnProperty('replacement')
                         ? script.replacement
                         : (script.replaceString || '');
 
@@ -4028,6 +4198,13 @@ const app = createApp({
                     const re = isImageGenScript
                         ? getImageTagRegex()
                         : new RegExp(regexPattern, flags);
+
+                    if (isImageGenScript) {
+                        // 函数替换保留提示词里的 $1/$&；URL 编码保留 &, #, +, %, 引号。
+                        const template = String(replacement || '');
+                        replacement = (_match, scene) => template.replace(/data-image-request="[^"]*"/,
+                            () => 'data-image-request="' + escapeImageRequestAttribute(buildCurrentImageRequestUrl(scene)) + '"');
+                    }
 
                     // 普通正则保护 HTML/代码；明确匹配标签或代码围栏的规则仍直接执行。
                     if (!/[<>]/.test(regexPattern) && !regexPattern.includes('```')) {
@@ -7559,21 +7736,9 @@ const app = createApp({
         };
 
         const enforceSpecialRules = () => {
-            const imageGenToken = settings.imageGenKey.trim();
-            const baseUrl = (settings.imageGenBaseUrl || IMAGE_GEN_BASE_URL).replace(/\/+$/, '');
-
-            // 1. NAI画图正则 (统一版本)
+            // 1. NAI画图正则：实际场景词在渲染时经 URLSearchParams 编码。
             const imageGenRegexName = 'NAI画图正则';
-            const targetArtists = cardUtils.getImageStyleArtists(settings.imageStyle, settings.customImageArtists);
-
-            const encodedTargetArtists = encodeURIComponent(targetArtists);
-            const imageGenNegative = `{{{{bad anatomy}}}},{bad feet},bad hands,{{{bad proportions}}},{blurry},cloned face,cropped,{{{deformed}}},{{{disfigured}}},error,{{{extra arms}}},{extra digit},{{{extra legs}}},extra limbs,{{extra limbs}},{fewer digits},{{{fused fingers}}},gross proportions,ink eyes,ink hair,jpeg artifacts,{{{{long neck}}}},low quality,{malformed limbs},{{missing arms}},{missing fingers}},{{missing legs}},{{{more than 2 nipples}}},mutated hands,{{{mutation}}},normal quality,owres,{{poorly drawn face}},{{poorly drawn hands}},reen eyes,signature,text,{{too many fingers}},{{{ugly}}},username,uta,watermark,worst quality,{{{more than 2 legs}}},awkward hand sign,weird hand gesture,contorted hand,unnatural finger pose,deformed hand gesture,{shaka},{hang loose},{{rock on}},{shaka sign}`;
-            let imageRequestUrl;
-            if (currentImageGenProtocol.value === 'openai') {
-                imageRequestUrl = `${buildApiEndpoint(baseUrl, 'images/generations')}?prompt=$1&model=${encodeURIComponent(settings.imageModel)}&size=${settings.imageSize}&negative_prompt=${encodeURIComponent(imageGenNegative)}&token=${encodeURIComponent(imageGenToken)}&nocache=0`;
-            } else {
-                imageRequestUrl = `${baseUrl}/generate?tag=$1&token=${encodeURIComponent(imageGenToken)}&model=${settings.imageModel}&artist=${encodedTargetArtists}&size=${settings.imageSize}&steps=40&scale=6&cfg=0&sampler=k_dpmpp_2m_sde&negative=${imageGenNegative}&nocache=0&noise_schedule=karras`;
-            }
+            const imageRequestUrl = escapeImageRequestAttribute(buildImageRequestTemplate());
             const imageGenRegexContent = {
                 name: imageGenRegexName,
                 regex: getImageTagRegex().toString(),
@@ -9451,6 +9616,10 @@ const app = createApp({
             isNovelLoading, novelUrl, onNovelLoad, // Novel exports
             editorTab, characterDisplayLimit, hasOpenedCharacterManager, isDesktopCharacterLayout, characterGridView, characterDeck, useCharacterDeck, displayedCharacters, loadMoreCharacters, getCharacterWICount, getCharacterRegexCount,
             isAutoImageGenEnabled,
+            showCustomImageStyles, showImageStyleEditor, imageStyleSaving, imageStyleDraft,
+            activeCustomImageStyle, currentImageStyleLabel, imageStyleSelection,
+            createCustomImageStyle, editCustomImageStyle, cancelImageStyleEdit, saveCustomImageStyle,
+            selectCustomImageStyle, deleteCustomImageStyle,
             apiStatus, apiLatency, imageGenStatus, imageGenLatency, checkAllStatuses, // Status Exports
             toggleAutoImageGen, setWorldInfoEnabled, handleGeneratedImageReroll,
             quotaValue, quotaLoading, quotaError,

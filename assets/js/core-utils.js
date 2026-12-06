@@ -275,6 +275,65 @@ window.RPHubUtils = {
         return imageStyleArtists[normalizedStyle] || imageStyleArtists.vertical;
     };
 
+
+    // C19: 画风预设与请求构建共用一份逻辑，避免切换渠道、重绘时丢失提示词。
+    const defaultImageNegativePrompt = "{{{{bad anatomy}}}},{bad feet},bad hands,{{{bad proportions}}},{blurry},cloned face,cropped,{{{deformed}}},{{{disfigured}}},error,{{{extra arms}}},{extra digit},{{{extra legs}}},extra limbs,{{extra limbs}},{fewer digits},{{{fused fingers}}},gross proportions,ink eyes,ink hair,jpeg artifacts,{{{{long neck}}}},low quality,{malformed limbs},{{missing arms}},{missing fingers}},{{missing legs}},{{{more than 2 nipples}}},mutated hands,{{{mutation}}},normal quality,owres,{{poorly drawn face}},{{poorly drawn hands}},reen eyes,signature,text,{{too many fingers}},{{{ugly}}},username,uta,watermark,worst quality,{{{more than 2 legs}}},awkward hand sign,weird hand gesture,contorted hand,unnatural finger pose,deformed hand gesture,{shaka},{hang loose},{{rock on}},{shaka sign}";
+    const joinImagePromptParts = (...parts) => parts.map(part => String(part ?? '').trim()).filter(Boolean).join(', ');
+    const normalizeImageStylePresets = (items) => {
+        const ids = new Set();
+        return (Array.isArray(items) ? items : []).filter(item => item && typeof item === 'object')
+            .map((item, index) => {
+                let id = typeof item.id === 'string' ? item.id.trim() : '';
+                if (!id || ids.has(id)) id = window.RPHubUtils.generateUUID();
+                ids.add(id);
+                return {
+                    id,
+                    name: String(item.name || '').trim() || `自定义画风 ${index + 1}`,
+                    artists: String(item.artists ?? ''),
+                    positivePrompt: String(item.positivePrompt ?? ''),
+                    negativePrompt: typeof item.negativePrompt === 'string' ? item.negativePrompt : defaultImageNegativePrompt
+                };
+            });
+    };
+    const getImageStylePrompts = (settings = {}) => {
+        const custom = settings.imageStyle === 'custom';
+        const preset = custom && Array.isArray(settings.customImageStylePresets)
+            ? settings.customImageStylePresets.find(item => item.id === settings.selectedImageStyleId)
+            : null;
+        return {
+            artists: preset ? preset.artists : getImageStyleArtists(settings.imageStyle, settings.customImageArtists),
+            positivePrompt: custom ? String(preset ? preset.positivePrompt : settings.customImagePositivePrompt || '') : '',
+            negativePrompt: custom
+                ? (preset ? preset.negativePrompt : typeof settings.customImageNegativePrompt === 'string'
+                    ? settings.customImageNegativePrompt : defaultImageNegativePrompt)
+                : defaultImageNegativePrompt
+        };
+    };
+    const buildImageRequestUrl = ({ baseUrl, protocol = 'sta1n', model, size, token, scene = '',
+        artists = '', positivePrompt = '', negativePrompt = defaultImageNegativePrompt, fresh = false }) => {
+        const base = String(baseUrl || '').replace(/\/+$/, '');
+        const endpoint = protocol === 'openai'
+            ? `${/\/v1$/i.test(base) ? base : base + '/v1'}/images/generations`
+            : `${base}/generate`;
+        // 地址正在编辑时也能更新设置；真正发起请求时再校验 URL。
+        const params = new URLSearchParams();
+        if (protocol === 'openai') {
+            params.set('prompt', joinImagePromptParts(artists, positivePrompt, scene));
+            params.set('negative_prompt', String(negativePrompt ?? ''));
+        } else {
+            params.set('tag', joinImagePromptParts(positivePrompt, scene));
+            params.set('artist', String(artists || ''));
+            params.set('negative', String(negativePrompt ?? ''));
+            Object.entries({ steps: 40, scale: 6, cfg: 0, sampler: 'k_dpmpp_2m_sde', noise_schedule: 'karras' })
+                .forEach(([key, value]) => params.set(key, String(value)));
+        }
+        params.set('model', String(model || ''));
+        params.set('size', String(size || '竖图'));
+        params.set('token', String(token || '').trim());
+        params.set('nocache', fresh ? '1' : '0');
+        return `${endpoint}?${params.toString()}`;
+    };
+
     const normalizeNativeReasoningPart = (value) => {
         if (value === null || value === undefined) return '';
         if (typeof value === 'string') return value;
@@ -929,6 +988,10 @@ window.RPHubUtils = {
         findUnprotectedMatches,
         isNativeReasoningPart,
         getImageStyleArtists,
+        defaultImageNegativePrompt,
+        normalizeImageStylePresets,
+        getImageStylePrompts,
+        buildImageRequestUrl,
         imageUrlToPngBytes,
         injectPngTextChunk,
         normalizeImportedRegexScript,
