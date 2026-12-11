@@ -2,11 +2,11 @@
   "schemaVersion": 1,
   "packageName": "com.rphub.app",
   "versionName": "2.0.6",
-  "versionCode": 54,
-  "apkUrl": "https://github.com/Shawlei/rphub-web/releases/download/android-v54/RP-Hub_2.0.6_v54_signed.apk",
-  "sizeBytes": 4479403,
-  "sha256": "23bc960c8e8dba4f66db8e5255ca4d751033f6fcb37c5c47934448dd217b2805",
-  "releaseNotes": "RP-Hub 2.0.6 · v54\n\n本次更新：\n- 简化“应用更新”设置，移除更新清单地址输入框、保存地址及恢复默认地址等配置。\n- 更新来源固定为项目发布仓库，旧版保存的自定义地址不再使用。\n- 保留检查更新、下载进度、取消与重试、安装包校验及系统安装功能。\n- 沿用原包名、原签名和聊天数据存储，保留 Android 导出路径定制。\n\n当前 v53 用户可在“设置 → 应用更新”检查并下载本版，用于验证应用内覆盖升级。安装后版本应显示 2.0.6 · v54，更新设置中不再出现地址配置。\n",
+  "versionCode": 55,
+  "apkUrl": "https://github.com/Shawlei/rphub-web/releases/download/android-v55/RP-Hub_2.0.6_v55_signed.apk",
+  "sizeBytes": 4482377,
+  "sha256": "cb35be76202fa26dfe19a03a74755c98b9af56d285f64ede6c10c78088dd6ded",
+  "releaseNotes": "RP-Hub 2.0.6 · v55\n\n本次更新：\n- 设置页各板块支持点击标题展开和收起，首次进入默认收起。\n- 记住每个板块的展开状态，返回设置或重启应用后继续使用。\n- 模型与 API、生图设置、用户设置、高级设置、备份与转移、导出路径、应用更新分别展开。\n- 收起时显示简短摘要，顶部提供“全部收起”，方便快速找到功能并减少滑动误触。\n- 收起保留当前输入和编辑草稿，保留原有配置、聊天数据、Android 导出路径与应用内更新功能。\n\n安装后可在设置页测试独立展开、全部收起、展开状态记忆及原有开关、输入和生图配置。\n",
   "minSdkVersion": 24,
-  "publishedAt": "2026-12-11T09:49:08Z"
+  "publishedAt": "2026-12-11T10:29:32Z"
 }
