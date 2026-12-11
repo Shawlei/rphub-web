@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "packageName": "com.rphub.app",
+  "versionName": "2.0.6",
+  "versionCode": 53,
+  "apkUrl": "https://github.com/Shawlei/rphub-web/releases/download/android-v53/RP-Hub_2.0.6_v53_signed.apk",
+  "sizeBytes": 4479449,
+  "sha256": "41ac0994436116cff40df34511b7a2356357384a9acde3240b810e8beb1bfdb9",
+  "releaseNotes": "RP-Hub 2.0.6 · v53\n\n新增应用内 APK 更新：\n- 启动及返回前台时按间隔检查更新，设置页支持手动检查。\n- 更新详情展示版本、说明、安装包大小和下载进度。\n- 支持取消、重新下载，以及已下载更新的校验恢复。\n- 下载后校验 SHA-256、包名、实际版本及签名证书。\n- 安装来源权限引导完成后，由用户再次点击打开系统安装器。\n- 保留现有包名、签名、聊天数据存储及 Android 自定义导出功能。\n\n本次为首次加入应用内更新的过渡版本。现有 v52 用户需先手动覆盖安装 v53；后续更高 versionCode 的更新可通过应用内入口完成。\n",
+  "minSdkVersion": 24,
+  "publishedAt": "2026-12-11T08:58:12Z"
+}
