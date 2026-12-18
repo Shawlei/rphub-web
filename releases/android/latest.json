@@ -2,11 +2,11 @@
   "schemaVersion": 1,
   "packageName": "com.rphub.app",
   "versionName": "2.0.6",
-  "versionCode": 60,
-  "apkUrl": "https://github.com/Shawlei/rphub-web/releases/download/android-v60/RP-Hub_2.0.6_v60_signed.apk",
-  "sizeBytes": 4605581,
-  "sha256": "544eb3d0086b43425a80d1ce47774fcee7a91574172570e61a4bdfcbb1ffc57b",
-  "releaseNotes": "RP-Hub 2.0.6 · v60\n\n- 修复等待回复时，三点计时框紧贴用户消息的问题。等待和正文显示使用相同的消息间距，沉浸模式下也会给操作按钮留出空间。\n- 生成时保留本条消息下方的编辑、复制和删除按钮。复制可用，编辑和删除暂时置灰，生成完成、手动停止或请求失败后自动恢复。\n- 修复点击「多选删除」后，刚选中的消息又被取消选中的问题。\n\n已安装同签名旧版的用户可直接覆盖安装，无需卸载或清除数据。\n",
+  "versionCode": 61,
+  "apkUrl": "https://github.com/Shawlei/rphub-web/releases/download/android-v61/RP-Hub_2.0.6_v61_signed.apk",
+  "sizeBytes": 4611939,
+  "sha256": "8838111f94623d68150ee6cb0d63e08d62f2f34e3caba654f693cefcedfd4c8e",
+  "releaseNotes": "RP-Hub 2.0.6 · v61\n\n- 修复角色删除、聊天删除、清空聊天和剧情分支删除在保存失败时可能出现的界面与数据不一致问题。\n- 修复多选删除提示成功、重新打开后消息又出现的问题。\n- 修复广场导入角色后未自动进入对应聊天，以及重复导入、快速切换导致状态错乱的问题。\n- 插件停用、删除和覆盖安装时先保存列表再释放运行实例；保存失败时保留原状态。\n- 增加脱敏的宿主诊断记录，并补充异常场景回归测试。\n\n提示：本次尚未复现 Android 真机闪退，因此不将其视为已解决。涉及数据写入，建议先备份重要角色和聊天，再覆盖安装。\n",
   "minSdkVersion": 24,
-  "publishedAt": "2026-12-18T07:30:15Z"
+  "publishedAt": "2026-12-18T10:40:43Z"
 }
