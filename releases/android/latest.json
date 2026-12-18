@@ -2,11 +2,11 @@
   "schemaVersion": 1,
   "packageName": "com.rphub.app",
   "versionName": "2.0.6",
-  "versionCode": 55,
-  "apkUrl": "https://github.com/Shawlei/rphub-web/releases/download/android-v55/RP-Hub_2.0.6_v55_signed.apk",
-  "sizeBytes": 4482377,
-  "sha256": "cb35be76202fa26dfe19a03a74755c98b9af56d285f64ede6c10c78088dd6ded",
-  "releaseNotes": "RP-Hub 2.0.6 · v55\n\n本次更新：\n- 设置页各板块支持点击标题展开和收起，首次进入默认收起。\n- 记住每个板块的展开状态，返回设置或重启应用后继续使用。\n- 模型与 API、生图设置、用户设置、高级设置、备份与转移、导出路径、应用更新分别展开。\n- 收起时显示简短摘要，顶部提供“全部收起”，方便快速找到功能并减少滑动误触。\n- 收起保留当前输入和编辑草稿，保留原有配置、聊天数据、Android 导出路径与应用内更新功能。\n\n安装后可在设置页测试独立展开、全部收起、展开状态记忆及原有开关、输入和生图配置。\n",
+  "versionCode": 59,
+  "apkUrl": "https://github.com/Shawlei/rphub-web/releases/download/android-v59/RP-Hub_2.0.6_v59_signed.apk",
+  "sizeBytes": 4605234,
+  "sha256": "9ff6e84b2e201060fd55ec8f4a2c776128ea011adaae38af70d1639f24c2f0b3",
+  "releaseNotes": "RP-Hub 2.0.6 · v59\n\n设置页更新\n- 点击顶部人设横幅可修改资料。设置按「全部、对话、模型、数据」分类，支持按关键词搜索。\n- 阅读设置新增双气泡预览，调整字号、行距、消息间距和气泡内边距时可直接查看效果。恢复默认阅读设置只重置这四项。\n- 模型区集中展示连接状态和常用接口配置，生图区可预览画面比例。切换分类时保留正在编辑的内容。\n- 优化小屏布局和深色模式，保留分区的展开状态。\n\n本次更新也包含长对话显示和切页性能修复。聊天历史按需加载，向上滚动可查看更早的消息。\n\n请直接覆盖安装，无需卸载旧版或清除应用数据。建议升级前备份重要聊天记录。\n",
   "minSdkVersion": 24,
-  "publishedAt": "2026-12-11T10:29:32Z"
+  "publishedAt": "2026-12-18T04:18:32Z"
 }
