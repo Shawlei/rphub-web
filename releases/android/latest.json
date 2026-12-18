@@ -2,11 +2,11 @@
   "schemaVersion": 1,
   "packageName": "com.rphub.app",
   "versionName": "2.0.6",
-  "versionCode": 59,
-  "apkUrl": "https://github.com/Shawlei/rphub-web/releases/download/android-v59/RP-Hub_2.0.6_v59_signed.apk",
-  "sizeBytes": 4605234,
-  "sha256": "9ff6e84b2e201060fd55ec8f4a2c776128ea011adaae38af70d1639f24c2f0b3",
-  "releaseNotes": "RP-Hub 2.0.6 · v59\n\n设置页更新\n- 点击顶部人设横幅可修改资料。设置按「全部、对话、模型、数据」分类，支持按关键词搜索。\n- 阅读设置新增双气泡预览，调整字号、行距、消息间距和气泡内边距时可直接查看效果。恢复默认阅读设置只重置这四项。\n- 模型区集中展示连接状态和常用接口配置，生图区可预览画面比例。切换分类时保留正在编辑的内容。\n- 优化小屏布局和深色模式，保留分区的展开状态。\n\n本次更新也包含长对话显示和切页性能修复。聊天历史按需加载，向上滚动可查看更早的消息。\n\n请直接覆盖安装，无需卸载旧版或清除应用数据。建议升级前备份重要聊天记录。\n",
+  "versionCode": 60,
+  "apkUrl": "https://github.com/Shawlei/rphub-web/releases/download/android-v60/RP-Hub_2.0.6_v60_signed.apk",
+  "sizeBytes": 4605581,
+  "sha256": "544eb3d0086b43425a80d1ce47774fcee7a91574172570e61a4bdfcbb1ffc57b",
+  "releaseNotes": "RP-Hub 2.0.6 · v60\n\n- 修复等待回复时，三点计时框紧贴用户消息的问题。等待和正文显示使用相同的消息间距，沉浸模式下也会给操作按钮留出空间。\n- 生成时保留本条消息下方的编辑、复制和删除按钮。复制可用，编辑和删除暂时置灰，生成完成、手动停止或请求失败后自动恢复。\n- 修复点击「多选删除」后，刚选中的消息又被取消选中的问题。\n\n已安装同签名旧版的用户可直接覆盖安装，无需卸载或清除数据。\n",
   "minSdkVersion": 24,
-  "publishedAt": "2026-12-18T04:18:32Z"
+  "publishedAt": "2026-12-18T07:30:15Z"
 }
