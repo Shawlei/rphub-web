@@ -2,11 +2,11 @@
   "schemaVersion": 1,
   "packageName": "com.rphub.app",
   "versionName": "2.0.6",
-  "versionCode": 61,
-  "apkUrl": "https://github.com/Shawlei/rphub-web/releases/download/android-v61/RP-Hub_2.0.6_v61_signed.apk",
-  "sizeBytes": 4611939,
-  "sha256": "8838111f94623d68150ee6cb0d63e08d62f2f34e3caba654f693cefcedfd4c8e",
-  "releaseNotes": "RP-Hub 2.0.6 · v61\n\n- 修复角色删除、聊天删除、清空聊天和剧情分支删除在保存失败时可能出现的界面与数据不一致问题。\n- 修复多选删除提示成功、重新打开后消息又出现的问题。\n- 修复广场导入角色后未自动进入对应聊天，以及重复导入、快速切换导致状态错乱的问题。\n- 插件停用、删除和覆盖安装时先保存列表再释放运行实例；保存失败时保留原状态。\n- 增加脱敏的宿主诊断记录，并补充异常场景回归测试。\n\n提示：本次尚未复现 Android 真机闪退，因此不将其视为已解决。涉及数据写入，建议先备份重要角色和聊天，再覆盖安装。\n",
+  "versionCode": 62,
+  "apkUrl": "https://github.com/Shawlei/rphub-web/releases/download/android-v62/RP-Hub_2.0.6_v62_signed.apk",
+  "sizeBytes": 4634069,
+  "sha256": "97b3c1a6ef6857a74f2bcd3f04a4abb4f5f5d414fae64be2391bfb5fa51bb398",
+  "releaseNotes": "RP-Hub 2.0.6 · v62\n\n- 在「设置 → 数据与应用 → 备份与转移」新增立即备份、自动本地备份和导入本地备份。自动备份默认关闭，可选每轮回复后或 5 分钟至 24 小时的定时间隔。定时备份在前台执行，错过后下次打开补一份。\n- 每次在 Download/RPHub_Exports/auto备份/ 新建一份带时间的 JSON，保留旧备份。包含角色卡、世界书、正则、预设和主线及分支聊天。聊天不保存内嵌图片原图；可单独选择是否附带角色头像。\n- 导入前可查看数量和冲突。默认只导入新增项，选择替换会一并替换冲突角色的聊天和分支。\n- 「导出与文件路径」支持选择普通导出文件夹，自动备份目录保持固定。\n\n备份是明文文件，请妥善保管并留意剩余空间。升级后建议先点「立即备份」检查文件；Android 系统目录授权及真机写入尚待实测。\n",
   "minSdkVersion": 24,
-  "publishedAt": "2026-12-18T10:40:43Z"
+  "publishedAt": "2026-12-19T15:10:04Z"
 }
