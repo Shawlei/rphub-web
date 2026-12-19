@@ -2,11 +2,11 @@
   "schemaVersion": 1,
   "packageName": "com.rphub.app",
   "versionName": "2.0.6",
-  "versionCode": 62,
-  "apkUrl": "https://github.com/Shawlei/rphub-web/releases/download/android-v62/RP-Hub_2.0.6_v62_signed.apk",
-  "sizeBytes": 4634069,
-  "sha256": "97b3c1a6ef6857a74f2bcd3f04a4abb4f5f5d414fae64be2391bfb5fa51bb398",
-  "releaseNotes": "RP-Hub 2.0.6 · v62\n\n- 在「设置 → 数据与应用 → 备份与转移」新增立即备份、自动本地备份和导入本地备份。自动备份默认关闭，可选每轮回复后或 5 分钟至 24 小时的定时间隔。定时备份在前台执行，错过后下次打开补一份。\n- 每次在 Download/RPHub_Exports/auto备份/ 新建一份带时间的 JSON，保留旧备份。包含角色卡、世界书、正则、预设和主线及分支聊天。聊天不保存内嵌图片原图；可单独选择是否附带角色头像。\n- 导入前可查看数量和冲突。默认只导入新增项，选择替换会一并替换冲突角色的聊天和分支。\n- 「导出与文件路径」支持选择普通导出文件夹，自动备份目录保持固定。\n\n备份是明文文件，请妥善保管并留意剩余空间。升级后建议先点「立即备份」检查文件；Android 系统目录授权及真机写入尚待实测。\n",
+  "versionCode": 63,
+  "apkUrl": "https://github.com/Shawlei/rphub-web/releases/download/android-v63/RP-Hub_2.0.6_v63_signed.apk",
+  "sizeBytes": 4629867,
+  "sha256": "4c957213cbeab7970370bb8e9a57a90071eb5b3bd1d217b44ce1f62daa310f88",
+  "releaseNotes": "RP-Hub 2.0.6 · v63\n\n- 移除原版网页的更新公告、刷新提示和每 20 秒一次的版本检查。今后只在检测到 RP-Hub 安卓客户端有可用新版时提醒。\n- 更新弹窗会展示当前版本、新版本、安装包大小和更新内容。点「现在更新」开始下载，校验通过后可安装。\n- 点「稍后更新」后，24 小时内不再自动提醒同一版本。期间仍可在「设置 → 数据与应用 → 应用更新」手动检查，更新的版本也会正常提醒。\n- 保留本地自动备份、导入和云端备份功能。\n",
   "minSdkVersion": 24,
-  "publishedAt": "2026-12-19T15:10:04Z"
+  "publishedAt": "2026-12-19T15:32:21Z"
 }
