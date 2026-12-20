@@ -2,11 +2,11 @@
   "schemaVersion": 1,
   "packageName": "com.rphub.app",
   "versionName": "2.0.6",
-  "versionCode": 63,
-  "apkUrl": "https://github.com/Shawlei/rphub-web/releases/download/android-v63/RP-Hub_2.0.6_v63_signed.apk",
-  "sizeBytes": 4629867,
-  "sha256": "4c957213cbeab7970370bb8e9a57a90071eb5b3bd1d217b44ce1f62daa310f88",
-  "releaseNotes": "RP-Hub 2.0.6 · v63\n\n- 移除原版网页的更新公告、刷新提示和每 20 秒一次的版本检查。今后只在检测到 RP-Hub 安卓客户端有可用新版时提醒。\n- 更新弹窗会展示当前版本、新版本、安装包大小和更新内容。点「现在更新」开始下载，校验通过后可安装。\n- 点「稍后更新」后，24 小时内不再自动提醒同一版本。期间仍可在「设置 → 数据与应用 → 应用更新」手动检查，更新的版本也会正常提醒。\n- 保留本地自动备份、导入和云端备份功能。\n",
+  "versionCode": 64,
+  "apkUrl": "https://github.com/Shawlei/rphub-web/releases/download/android-v64/RP-Hub_2.0.6_v64_signed.apk",
+  "sizeBytes": 4630755,
+  "sha256": "c0d71a177c4c2d6a533a25d2a3ccf837e21434085c9d345df9caffc733db71b9",
+  "releaseNotes": "RP-Hub 2.0.6 · v64\n\n- 修复正则和世界书导入后立即重启可能丢失的问题。导入、编辑、删除会等待数据保存完成，写入失败时给出提示。\n- 修复启动时按名称误删自定义正则的问题。导入过程中切换角色时，会提示重新导入，避免绑定到错误的角色。\n- 未选角色时，未指定范围的条目按全局保存；文件中有明确绑定角色的条目时，请先选中角色再导入。\n\n此前已丢失的条目不会自动恢复，请从原文件或历史备份重新导入。\n",
   "minSdkVersion": 24,
-  "publishedAt": "2026-12-19T15:32:21Z"
+  "publishedAt": "2026-12-20T00:43:09Z"
 }
