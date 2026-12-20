@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
   "packageName": "com.rphub.app",
-  "versionName": "2.0.6",
-  "versionCode": 64,
-  "apkUrl": "https://github.com/Shawlei/rphub-web/releases/download/android-v64/RP-Hub_2.0.6_v64_signed.apk",
-  "sizeBytes": 4630755,
-  "sha256": "c0d71a177c4c2d6a533a25d2a3ccf837e21434085c9d345df9caffc733db71b9",
-  "releaseNotes": "RP-Hub 2.0.6 · v64\n\n- 修复正则和世界书导入后立即重启可能丢失的问题。导入、编辑、删除会等待数据保存完成，写入失败时给出提示。\n- 修复启动时按名称误删自定义正则的问题。导入过程中切换角色时，会提示重新导入，避免绑定到错误的角色。\n- 未选角色时，未指定范围的条目按全局保存；文件中有明确绑定角色的条目时，请先选中角色再导入。\n\n此前已丢失的条目不会自动恢复，请从原文件或历史备份重新导入。\n",
+  "versionName": "2.0.7",
+  "versionCode": 66,
+  "apkUrl": "https://github.com/Shawlei/rphub-web/releases/download/android-v66/RP-Hub_2.0.7_v66_signed.apk",
+  "sizeBytes": 4639933,
+  "sha256": "1de8a24521a6f93dae59c57be98307dc7b47a8a61957c7df37ccd8511209cc21",
+  "releaseNotes": "RP-Hub 2.0.7 · v66\n\n- 图片生成：原图失效时可手动重新生成；保存到图库失败不会留下重复记录。切换生图模型、画风或比例只影响后续生成，不会重新开启已手动关闭的正则，也不会给历史消息补图。\n- 对话与页面：优化长对话分批渲染和翻页后的气泡占位，修正文风过滤、记忆标签高亮、用量记录，以及角色页和小说页的显示与交互问题。\n- 备份与隐私：本地和云端备份会校验文件大小与内容，失败时给出原因；格式异常或含内嵌图片的聊天不再导入为备份。导出时清理链接中的凭据。\n- 启动与保存：修复启动恢复和角色切换时旧操作覆盖当前聊天、读取失败后空白内容覆盖原数据的问题；保存失败时不再卡住生成状态，重试最后一条消息也不再误删上一轮记忆。\n- 应用更新：设置页可查看 WebView 内核的提供方、包名和组件更新时间（版本号根据 UA 推测）。\n",
   "minSdkVersion": 24,
-  "publishedAt": "2026-12-20T00:43:09Z"
+  "publishedAt": "2026-12-20T13:52:26Z"
 }
