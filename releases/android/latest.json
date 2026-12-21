@@ -2,11 +2,11 @@
   "schemaVersion": 1,
   "packageName": "com.rphub.app",
   "versionName": "2.0.7",
-  "versionCode": 67,
-  "apkUrl": "https://github.com/Shawlei/rphub-web/releases/download/android-v67/RP-Hub_2.0.7_v67_signed.apk",
-  "sizeBytes": 4642659,
-  "sha256": "48b2cf5140f3e9d41cc577acb0e05d08826cdf6e2d089b7276127b2d6b8a2679",
-  "releaseNotes": "RP-Hub 2.0.7 · v67\n\n- 新增“导出错误日志”：设置 → 导出与文件路径，或本机数据读取失败弹窗中均可导出。\n- 日志保存到默认导出目录。\n",
+  "versionCode": 68,
+  "apkUrl": "https://github.com/Shawlei/rphub-web/releases/download/android-v68/RP-Hub_2.0.7_v68_signed.apk",
+  "sizeBytes": 4642759,
+  "sha256": "f5814932c68c2d1ed444270365a64a5d96258aaadf110bde90b901a8fde150b3",
+  "releaseNotes": "RP-Hub 2.0.7 · v68\n\n- 修复残留的空旧版数据库导致启动时提示“本机数据读取失败”的问题。\n- 设置 → 导出与文件路径，或本机数据读取失败弹窗中可“导出错误日志”。\n",
   "minSdkVersion": 24,
-  "publishedAt": "2026-12-21T10:12:54Z"
+  "publishedAt": "2026-12-21T14:11:53Z"
 }
