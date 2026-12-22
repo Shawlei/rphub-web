@@ -2,11 +2,11 @@
   "schemaVersion": 1,
   "packageName": "com.rphub.app",
   "versionName": "2.0.7",
-  "versionCode": 68,
-  "apkUrl": "https://github.com/Shawlei/rphub-web/releases/download/android-v68/RP-Hub_2.0.7_v68_signed.apk",
-  "sizeBytes": 4642759,
-  "sha256": "f5814932c68c2d1ed444270365a64a5d96258aaadf110bde90b901a8fde150b3",
-  "releaseNotes": "RP-Hub 2.0.7 · v68\n\n- 修复残留的空旧版数据库导致启动时提示“本机数据读取失败”的问题。\n- 设置 → 导出与文件路径，或本机数据读取失败弹窗中可“导出错误日志”。\n",
+  "versionCode": 70,
+  "releaseNotes": "RP-Hub 2.0.7 · v70\n\n- 新增版本公告：安装新版本后首次打开 App，即使离线也能查看本版本的更新内容。同一版本只提示一次。\n- 世界书、预设和正则支持多选后批量删除，不用再逐条删除。\n- 修复聊天页长草稿挤占聊天区域的问题：草稿可以在输入框内滚动，聊天末尾不再被输入区挡住。\n",
+  "apkUrl": "https://github.com/Shawlei/rphub-web/releases/download/android-v70/RP-Hub_2.0.7_v70_signed.apk",
+  "sizeBytes": 4646658,
+  "sha256": "549cde16e1dc63e05dd1f563f2003191d79eee7196cf30abc3c08e7fd3f8bcbd",
   "minSdkVersion": 24,
-  "publishedAt": "2026-12-21T14:11:53Z"
+  "publishedAt": "2026-12-22T17:44:28Z"
 }
