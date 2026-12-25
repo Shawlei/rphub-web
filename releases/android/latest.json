@@ -2,11 +2,11 @@
   "schemaVersion": 1,
   "packageName": "com.rphub.app",
   "versionName": "2.0.7",
-  "versionCode": 70,
-  "releaseNotes": "RP-Hub 2.0.7 · v70\n\n- 新增版本公告：安装新版本后首次打开 App，即使离线也能查看本版本的更新内容。同一版本只提示一次。\n- 世界书、预设和正则支持多选后批量删除，不用再逐条删除。\n- 修复聊天页长草稿挤占聊天区域的问题：草稿可以在输入框内滚动，聊天末尾不再被输入区挡住。\n",
-  "apkUrl": "https://github.com/Shawlei/rphub-web/releases/download/android-v70/RP-Hub_2.0.7_v70_signed.apk",
-  "sizeBytes": 4646658,
-  "sha256": "549cde16e1dc63e05dd1f563f2003191d79eee7196cf30abc3c08e7fd3f8bcbd",
+  "versionCode": 74,
+  "releaseNotes": "RP-Hub 2.0.7 · v74\n\n- 预设管理新增分组：内置预设默认折叠，新导入的预设按文件建立独立分组，可整组全开或全关。\n- 优化预设分组界面：统一手机端卡片布局，适配深色与终末地主题。\n- 优化聊天输入区自适应，减少长对话中输入和键盘变化时的重复布局计算。\n- 保留平铺排序、预设多选删除和长草稿输入体验。\n",
+  "apkUrl": "https://github.com/Shawlei/rphub-web/releases/download/android-v74/RP-Hub_2.0.7_v74_signed.apk",
+  "sizeBytes": 4650230,
+  "sha256": "e2615694a70f9ff92f13a8ba51d49b261d7b11f7717b3e8c38cc9a22ee12964b",
   "minSdkVersion": 24,
-  "publishedAt": "2026-12-22T17:44:28Z"
+  "publishedAt": "2026-12-25T01:24:32Z"
 }
