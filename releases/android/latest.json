@@ -2,11 +2,11 @@
   "schemaVersion": 1,
   "packageName": "com.rphub.app",
   "versionName": "2.0.7",
-  "versionCode": 74,
-  "releaseNotes": "RP-Hub 2.0.7 · v74\n\n- 预设管理新增分组：内置预设默认折叠，新导入的预设按文件建立独立分组，可整组全开或全关。\n- 优化预设分组界面：统一手机端卡片布局，适配深色与终末地主题。\n- 优化聊天输入区自适应，减少长对话中输入和键盘变化时的重复布局计算。\n- 保留平铺排序、预设多选删除和长草稿输入体验。\n",
-  "apkUrl": "https://github.com/Shawlei/rphub-web/releases/download/android-v74/RP-Hub_2.0.7_v74_signed.apk",
-  "sizeBytes": 4650230,
-  "sha256": "e2615694a70f9ff92f13a8ba51d49b261d7b11f7717b3e8c38cc9a22ee12964b",
+  "versionCode": 75,
+  "apkUrl": "https://github.com/Shawlei/rphub-web/releases/download/android-v75/RP-Hub_2.0.7_v75_signed.apk",
+  "sizeBytes": 4654813,
+  "sha256": "aa856ba3e26135c8136b842ce5a43fe541392d831093fb2a844e7ccbca8b36bb",
+  "releaseNotes": "RP-Hub 2.0.7 · v75\n\n插件安全提示\n插件功能仍在实验阶段，存在不可控风险。请先备份重要数据，只启用可信来源的插件。每次启用需在前台阅读免责声明满 10 秒，再手动确认。新导入或覆盖的插件默认关闭，停用无需等待。\n\n聊天与数据修复\n- 恢复普通聊天和多分支 JSONL 导入，写入失败时保留原记录。\n- 切换角色或分支后清空消息多选，避免误删其他对话。\n- 重新生成、重试或编辑消息时，保存失败不再丢失原消息或记忆。\n- 切换分支保存失败时，界面和实际记录都留在原分支。\n- 本地备份不含独立总结记忆。覆盖恢复时清除对应旧摘要，避免误用其他对话的记忆，可在恢复后重新补录。\n- 导入与内置预设同名的条目时，自动加上「自定义」后缀，保留原内容和分组。\n- 资源和插件导出完成后才提示成功；资源写入失败时保留勾选，方便重试。\n",
   "minSdkVersion": 24,
-  "publishedAt": "2026-12-25T01:24:32Z"
+  "publishedAt": "2026-12-26T02:07:09Z"
 }
